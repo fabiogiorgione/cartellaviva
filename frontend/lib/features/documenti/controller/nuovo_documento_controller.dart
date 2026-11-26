@@ -319,6 +319,12 @@ class NuovoDocumentoController extends GetxController {
 
   Categoria? get categoriaSelezionata => categorie.firstWhereOrNull((c) => c.id == draft?.categoriaId);
 
+  /// Dalla scelta della categoria: anche una appena creata, che entra nell'elenco.
+  Future<void> scegliCategoria(Categoria c) {
+    if (!categorie.any((x) => x.id == c.id)) categorie = [...categorie, c];
+    return selectCategoria(c.id);
+  }
+
   Future<void> selectCategoria(String? id) async {
     draft!.categoriaId = id;
     update();

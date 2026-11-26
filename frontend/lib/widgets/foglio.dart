@@ -6,7 +6,9 @@ import 'package:cartellaviva/widgets/testo.dart';
 /// - in alto sempre il [titolo] e il pulsante "Chiudi";
 /// - il contenuto scorre, l'intestazione e l'[azione] in fondo restano fisse;
 /// - non copre mai tutto lo schermo (al massimo il 90%), così si vede che sotto
-///   c'è la pagina e si chiude anche toccando fuori o trascinando in basso.
+///   c'è la pagina e si chiude anche toccando fuori o trascinando in basso;
+/// - con la tastiera aperta sale sopra la tastiera (altrimenti sul telefono la
+///   tastiera lo copre tutto, ricerca compresa, e sembra che si sia chiuso).
 ///
 /// [contenuto] riceve il contesto del foglio (per `Navigator.pop`).
 /// [azione], se c'è, è il pulsante principale in fondo (es. "Mostra 24
@@ -23,23 +25,27 @@ Future<T?> apriFoglio<T>(
     useSafeArea: true,
     showDragHandle: true,
     constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * .9),
-    builder: (ctx) => SafeArea(
-      top: false,
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 8, 8),
-          child: Row(children: [
-            Expanded(child: Testo.titleMedium(titolo, fontWeight: FontWeight.w600)),
-            IconButton(tooltip: 'Chiudi', icon: const Icon(LucideIcons.x, size: 20), onPressed: () => Navigator.of(ctx).pop()),
-          ]),
-        ),
-        const Divider(height: 1),
-        Flexible(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), child: contenuto(ctx))),
-        if (azione != null) ...[
+    builder: (ctx) => AnimatedPadding(
+      duration: const Duration(milliseconds: 100),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
+      child: SafeArea(
+        top: false,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 8, 8),
+            child: Row(children: [
+              Expanded(child: Testo.titleMedium(titolo, fontWeight: FontWeight.w600)),
+              IconButton(tooltip: 'Chiudi', icon: const Icon(LucideIcons.x, size: 20), onPressed: () => Navigator.of(ctx).pop()),
+            ]),
+          ),
           const Divider(height: 1),
-          Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 12), child: azione(ctx)),
-        ],
-      ]),
+          Flexible(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), child: contenuto(ctx))),
+          if (azione != null) ...[
+            const Divider(height: 1),
+            Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 12), child: azione(ctx)),
+          ],
+        ]),
+      ),
     ),
   );
 }

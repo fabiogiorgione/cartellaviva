@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cartellaviva/helpers/services/api/api_exception.dart';
 import 'package:cartellaviva/features/scadenze/api/scadenza_api.dart';
 import 'package:cartellaviva/features/documenti/model/documento.dart';
+import 'package:cartellaviva/features/documenti/view/scelta_categoria.dart';
 import 'package:cartellaviva/features/scadenze/model/scadenza.dart';
 
 /// Modulo di creazione/modifica di una scadenza, in un dialog. Restituisce la
@@ -68,6 +69,7 @@ class _ScadenzaFormDialog extends StatefulWidget {
 }
 
 class _ScadenzaFormDialogState extends State<_ScadenzaFormDialog> {
+  late final categorie = [...widget.categorie];
   final formKey = GlobalKey<FormState>();
   late final ScadenzaInput input;
   late final TextEditingController titolo;
@@ -188,15 +190,14 @@ class _ScadenzaFormDialogState extends State<_ScadenzaFormDialog> {
                   ),
                 ]),
                 SizedBox(height: 12),
-                DropdownButtonFormField<String?>(
-                  initialValue: widget.categorie.any((c) => c.id == input.categoriaId) ? input.categoriaId : null,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: 'Categoria'),
-                  items: [
-                    DropdownMenuItem<String?>(value: null, child: Text('—')),
-                    ...widget.categorie.map((c) => DropdownMenuItem<String?>(value: c.id, child: Text(c.nome))),
-                  ],
-                  onChanged: (v) => setState(() => input.categoriaId = v),
+                SceltaCategoria(
+                  categorie: categorie,
+                  valore: categorie.any((c) => c.id == input.categoriaId) ? input.categoriaId : null,
+                  onScelta: (c) => setState(() {
+                    if (!categorie.any((x) => x.id == c.id)) categorie.add(c); // appena creata
+                    input.categoriaId = c.id;
+                  }),
+                  onTogli: () => setState(() => input.categoriaId = null),
                 ),
                 SizedBox(height: 12),
                 DropdownButtonFormField<String?>(

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:cartellaviva/features/documenti/view/scelta_categoria.dart';
 import 'package:cartellaviva/widgets/testo.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:cartellaviva/helpers/files/file_output.dart';
@@ -94,6 +95,7 @@ class _CaricamentoDialog extends StatefulWidget {
 
 class _CaricamentoDialogState extends State<_CaricamentoDialog> {
   String? categoriaId;
+  late final categorie = [...widget.categorie];
   final Set<String> personeIds = {};
   bool running = false;
   bool finished = false;
@@ -159,15 +161,16 @@ class _CaricamentoDialogState extends State<_CaricamentoDialog> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             Testo.bodySmall('Ogni file diventa un documento, con il nome del file come titolo. Potrai modificarli uno per uno dopo.', tenue: true),
             SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: categoriaId,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Categoria per tutti i file', isDense: true),
-              items: [
-                for (final c in widget.categorie)
-                  DropdownMenuItem(value: c.id, child: Text(c.isSensibile ? '${c.nome} (cifrata)' : c.nome, overflow: TextOverflow.ellipsis)),
-              ],
-              onChanged: running || finished ? null : (v) => setState(() => categoriaId = v),
+            SceltaCategoria(
+              categorie: categorie,
+              valore: categoriaId,
+              etichetta: 'Categoria per tutti i file',
+              compatta: true,
+              attiva: !running && !finished,
+              onScelta: (c) => setState(() {
+                if (!categorie.any((x) => x.id == c.id)) categorie.add(c); // appena creata
+                categoriaId = c.id;
+              }),
             ),
             if (widget.persone.isNotEmpty) ...[
               SizedBox(height: 12),

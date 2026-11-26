@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cartellaviva/features/documenti/view/scelta_categoria.dart';
 import 'package:cartellaviva/helpers/theme/tema_app.dart';
 import 'package:cartellaviva/widgets/briciole.dart';
 import 'package:cartellaviva/widgets/scheda.dart';
@@ -348,20 +349,12 @@ class _NuovoDocumentoScreenState extends State<NuovoDocumentoScreen> {
               children: [
                 Testo.bodyMedium('PDF di ${c.pages.length} ${c.pages.length == 1 ? 'pagina' : 'pagine'}', fontWeight: FontWeight.w500),
                 SizedBox(height: 16),
-                DropdownButtonFormField<String>(
-                  initialValue: categoria?.id,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: 'Categoria *'),
-                  items: c.categorie
-                      .map((cat) => DropdownMenuItem(
-                            value: cat.id,
-                            child: Row(children: [
-                              Expanded(child: Text(cat.nome, overflow: TextOverflow.ellipsis)),
-                              if (cat.isSensibile) Icon(LucideIcons.lock, size: 14),
-                            ]),
-                          ))
-                      .toList(),
-                  onChanged: c.uploading ? null : c.selectCategoria,
+                SceltaCategoria(
+                  categorie: c.categorie,
+                  valore: categoria?.id,
+                  etichetta: 'Categoria *',
+                  attiva: !c.uploading,
+                  onScelta: c.scegliCategoria,
                 ),
                 if (categoria?.isSensibile ?? false) ...[
                   SizedBox(height: 6),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cartellaviva/features/documenti/view/scelta_categoria.dart';
 import 'package:cartellaviva/widgets/testo.dart';
 import 'package:cartellaviva/helpers/services/api/api_exception.dart';
 import 'package:cartellaviva/features/documenti/api/documento_api.dart';
@@ -48,7 +49,8 @@ class _DocumentoFormState extends State<_DocumentoForm> {
     super.dispose();
   }
 
-  Categoria? get _categoria => widget.categorie.where((c) => c.id == categoriaId).firstOrNull;
+  late final categorie = [...widget.categorie];
+  Categoria? get _categoria => categorie.where((c) => c.id == categoriaId).firstOrNull;
 
   Future<void> _salva() async {
     if (titolo.text.trim().isEmpty || categoriaId == null) {
@@ -82,12 +84,13 @@ class _DocumentoFormState extends State<_DocumentoForm> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             TextField(controller: titolo, maxLength: 200, decoration: const InputDecoration(labelText: 'Titolo')),
             SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              initialValue: categoriaId,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Categoria'),
-              items: [for (final c in widget.categorie) DropdownMenuItem(value: c.id, child: Text(c.isSensibile ? '${c.nome} (cifrata)' : c.nome))],
-              onChanged: (v) => setState(() => categoriaId = v),
+            SceltaCategoria(
+              categorie: categorie,
+              valore: categoriaId,
+              onScelta: (c) => setState(() {
+                if (!categorie.any((x) => x.id == c.id)) categorie.add(c); // appena creata
+                categoriaId = c.id;
+              }),
             ),
             if (diventaCifrato) ...[
               SizedBox(height: 6),
